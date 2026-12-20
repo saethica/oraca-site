@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- CSP は index.html と同じ -->
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/;
+    style-src 'self' 'unsafe-inline';
+    img-src 'self' blob: data: https://fhtggayvdgnmxcupxzqn.supabase.co;
+    font-src 'self';
+    connect-src 'self' https://fhtggayvdgnmxcupxzqn.supabase.co wss://fhtggayvdgnmxcupxzqn.supabase.co;
+    object-src 'none';
+    base-uri 'self';
+    form-action 'none'">
+  <title>オラカ カード一覧</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/theme-init.js"></script>
+</head>
+<body>
+  <header>
+    <div class="header-left">
+      <h1>オラカ カード一覧</h1>
+      <span id="public-count" class="db-panel-count"></span>
+    </div>
+    <div class="header-right">
+      <a class="v2-public-login-link" href="login.html">ログインしてカードを作る</a>
+    </div>
+  </header>
+
+  <main class="v2-public-main">
+    <div class="db-panel-filter v2-public-filter">
+      <input type="text" id="public-filter-name" class="db-filter-input" placeholder="カード名で検索..." maxlength="50" autocomplete="off">
+      <div class="db-filter-type-group" id="public-class-filter"></div>
+      <select id="public-theme-filter" class="deck-selector" aria-label="テーマで絞り込み"></select>
+      <select id="public-sort" class="deck-selector" aria-label="並び順">
+        <option value="new">新しい順</option>
+        <option value="cost">コスト順</option>
+        <option value="power">パワー順</option>
+        <option value="name">名前順</option>
+      </select>
+      <label class="v2-overframe-toggle" title="SVG の図形を透明にして、輪郭線だけで表示します">
+        <span class="switch switch-sm">
+          <input type="checkbox" id="public-overframe">
+          <span class="switch-track"></span>
+        </span>
+        オーバーフレーム
+      </label>
+    </div>
+    <p id="public-message" class="v2-public-message">読み込み中...</p>
+    <div id="public-gallery" class="db-gallery v2-public-gallery"></div>
+  </main>
+
+  <!-- クリックで拡大表示 -->
+  <div id="public-modal" class="v2-public-modal" hidden>
+    <canvas id="public-modal-canvas"></canvas>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"
+          integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o"
+          crossorigin="anonymous"></script>
+  <script type="module" src="js/public-cards.js"></script>
+</body>
+</html>

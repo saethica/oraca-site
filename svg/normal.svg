@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="63mm"
+   height="88mm"
+   viewBox="0 0 238.11024 332.59843"
+   version="1.1"
+   id="svg1"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   sodipodi:docname="normal.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="mm"
+     showgrid="true"
+     inkscape:zoom="2.32"
+     inkscape:cx="124.78448"
+     inkscape:cy="164.87069"
+     inkscape:window-width="1920"
+     inkscape:window-height="1057"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1">
+    <inkscape:grid
+       id="grid1"
+       units="mm"
+       originx="0"
+       originy="0"
+       spacingx="3.7795277"
+       spacingy="3.7795277"
+       empcolor="#0099e5"
+       empopacity="0.30196078"
+       color="#0099e5"
+       opacity="0.14901961"
+       empspacing="5"
+       enabled="true"
+       visible="true" />
+  </sodipodi:namedview>
+  <defs
+     id="defs1">
+    <inkscape:path-effect
+       effect="fillet_chamfer"
+       id="path-effect5"
+       is_visible="true"
+       lpeversion="1"
+       nodesatellites_param="F,0,0,1,0,5.0000002,0,1 @ F,0,0,1,0,5.0000002,0,1 @ F,0,0,1,0,5.0000002,0,1 @ F,0,0,1,0,5.0000002,0,1 @ F,0,0,1,0,5.0000002,0,1 @ F,0,0,1,0,5.0000002,0,1 @ F,0,0,1,0,5.0000002,0,1 @ F,0,0,1,0,5.0000002,0,1 @ F,0,0,1,0,5.0000002,0,1 @ F,0,0,1,0,5.0000002,0,1 @ F,0,0,1,0,5.0000002,0,1 @ F,0,0,1,0,5.0000002,0,1 @ F,0,0,1,0,5.0000002,0,1 @ F,0,0,1,0,5.0000002,0,1 @ F,0,0,1,0,5.0000002,0,1 @ F,0,0,1,0,5.0000002,0,1 @ F,0,0,1,0,5.0000002,0,1 @ F,0,0,1,0,5.0000002,0,1"
+       radius="5"
+       unit="px"
+       method="auto"
+       mode="F"
+       chamfer_steps="1"
+       flexible="false"
+       use_knot_distance="true"
+       apply_no_radius="true"
+       apply_with_radius="true"
+       only_selected="false"
+       hide_knots="false" />
+    <inkscape:path-effect
+       effect="fillet_chamfer"
+       id="path-effect4"
+       is_visible="true"
+       lpeversion="1"
+       nodesatellites_param="F,0,0,1,0,5.0000002,0,1 @ F,0,0,1,0,5.0000002,0,1 @ F,0,0,1,0,5.0000002,0,1 @ F,0,0,1,0,5.0000002,0,1"
+       radius="5"
+       unit="px"
+       method="auto"
+       mode="F"
+       chamfer_steps="1"
+       flexible="false"
+       use_knot_distance="true"
+       apply_no_radius="true"
+       apply_with_radius="true"
+       only_selected="false"
+       hide_knots="false" />
+    <inkscape:path-effect
+       effect="fillet_chamfer"
+       id="path-effect3"
+       is_visible="true"
+       lpeversion="1"
+       nodesatellites_param="F,0,0,1,0,5.0000002,0,1 @ F,0,0,1,0,5.0000002,0,1 @ F,0,0,1,0,5.0000002,0,1 @ F,0,0,1,0,5.0000002,0,1"
+       radius="5"
+       unit="px"
+       method="auto"
+       mode="F"
+       chamfer_steps="1"
+       flexible="false"
+       use_knot_distance="true"
+       apply_no_radius="true"
+       apply_with_radius="true"
+       only_selected="false"
+       hide_knots="false" />
+    <inkscape:path-effect
+       effect="fillet_chamfer"
+       id="path-effect2"
+       is_visible="true"
+       lpeversion="1"
+       nodesatellites_param="F,0,0,1,0,0,0,1 @ F,0,0,1,0,0,0,1 @ F,0,0,1,0,0,0,1 @ F,0,0,1,0,0,0,1 @ F,0,0,1,0,0,0,1 @ F,0,0,1,0,0,0,1 @ F,0,0,1,0,0,0,1 @ F,0,0,1,0,0,0,1 @ F,0,0,1,0,0,0,1 @ F,0,0,1,0,0,0,1 @ F,0,0,1,0,0,0,1 @ F,0,0,1,0,0,0,1 @ F,0,0,1,0,0,0,1 @ F,0,0,1,0,0,0,1 @ F,0,0,1,0,0,0,1 @ F,0,0,1,0,0,0,1"
+       radius="0"
+       unit="px"
+       method="auto"
+       mode="F"
+       chamfer_steps="1"
+       flexible="false"
+       use_knot_distance="true"
+       apply_no_radius="true"
+       apply_with_radius="true"
+       only_selected="false"
+       hide_knots="false" />
+    <inkscape:path-effect
+       effect="fillet_chamfer"
+       id="path-effect1"
+       is_visible="true"
+       lpeversion="1"
+       nodesatellites_param="F,0,0,1,0,50,0,1 @ F,0,0,1,0,0,0,1 @ F,0,0,1,0,0,0,1 @ F,0,0,1,0,0,0,1"
+       radius="0"
+       unit="px"
+       method="auto"
+       mode="F"
+       chamfer_steps="1"
+       flexible="false"
+       use_knot_distance="true"
+       apply_no_radius="true"
+       apply_with_radius="true"
+       only_selected="false"
+       hide_knots="false" />
+  </defs>
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(-36.76088,-47.263988)">
+    <rect
+       style="fill:#ad945c;fill-opacity:1"
+       id="rect1"
+       width="238.11024"
+       height="332.59842"
+       x="36.76088"
+       y="47.263988" />
+    <path
+       id="path5"
+       style="fill:#ffffff;stroke-width:0.987261;fill-opacity:1"
+       d="m 74.335447,58.313756 c 1.547797,1.983516 2.684702,4.257617 3.342587,6.686032 0.719967,2.657577 0.722355,7.226428 0.0039,9.884432 -1.747152,6.463439 -6.837356,11.55364 -13.300798,13.300787 -2.657997,0.718489 -7.226835,0.716102 -9.884407,-0.0039 -2.428415,-0.657883 -4.702517,-1.794786 -6.686034,-3.342582 -2.170695,-1.693857 -3.491182,-1.320372 -3.491182,1.441052 V 340.84603 a 5.0000002,5.0000002 45 0 0 5,5 H 262.31167 a 5.0000002,5.0000002 135 0 0 5,-5 v -99.60547 a 5.0000002,5.0000002 45 0 0 -5,-5 H 60.659318 a 5.0000002,5.0000002 45 0 1 -5,-5 v -72.28321 c 0,-2.76142 -0.02755,-7.24581 0.259904,-9.99097 2.483539,-23.71756 22.478469,-42.56157 47.576678,-44.78859 2.74972,-0.24399 7.23208,-0.22044 9.9935,-0.22044 h 65.67383 11.33789 11.33789 a 5.0000002,5.0000002 135 0 0 5,-5 3.9715491,3.9715491 152.90032 0 1 5,-2.558594 h 46.69336 a 5.0000002,5.0000002 45 0 1 5,5.000004 3.22719,3.22719 34.09808 0 0 3.7793,2.55859 V 59.822582 a 5.0000002,5.0000002 45 0 0 -5,-5 l -186.535164,0 c -2.761424,0 -3.134913,1.320484 -1.441059,3.491174 z"
+       inkscape:path-effect="#path-effect5"
+       inkscape:original-d="m 70.776506,54.822582 c 4.758652,3.569216 7.559027,9.17069 7.558594,15.119141 C 78.334463,80.3777 69.874592,88.837571 59.438615,88.838208 53.490164,88.838641 47.88869,86.038266 44.319474,81.279614 V 345.84603 H 267.31167 V 236.24056 H 55.659318 v -82.28321 c 0,-27.6142 23.652813,-49.99995 52.830082,-50 h 75.67383 11.33789 11.33789 v -7.558594 h 56.69336 v 7.558594 h 3.7793 V 54.822582 Z" />
+    <path
+       style="fill:#ffffff;fill-opacity:1;stroke-width:1.0274"
+       id="rect3"
+       width="71.811028"
+       height="18.897638"
+       x="44.319935"
+       y="353.40573"
+       inkscape:path-effect="#path-effect4"
+       sodipodi:type="rect"
+       d="m 49.319935,353.40573 h 61.811025 a 5.0000002,5.0000002 45 0 1 5,5 v 8.89764 a 5.0000002,5.0000002 135 0 1 -5,5 H 49.319935 a 5.0000002,5.0000002 45 0 1 -5,-5 v -8.89764 a 5.0000002,5.0000002 135 0 1 5,-5 z" />
+    <use
+       x="0"
+       y="0"
+       xlink:href="#rect3"
+       id="use3"
+       transform="translate(75.590553)" />
+    <use
+       x="0"
+       y="0"
+       xlink:href="#use3"
+       id="use4"
+       transform="translate(75.590553)" />
+    <circle
+       style="fill:#ffffff;fill-opacity:1"
+       id="path1"
+       cx="59.438046"
+       cy="69.941154"
+       r="15.11811" />
+    <path
+       style="fill:#ffffff;fill-opacity:1;stroke-width:1.19522"
+       id="rect5"
+       width="60.472427"
+       height="18.897631"
+       x="199.28058"
+       y="100.17738"
+       inkscape:path-effect="#path-effect3"
+       sodipodi:type="rect"
+       d="m 204.28058,100.17738 h 50.47243 a 5.0000002,5.0000002 45 0 1 5,5 v 8.89763 a 5.0000002,5.0000002 135 0 1 -5,5 h -50.47243 a 5.0000002,5.0000002 45 0 1 -5,-5 v -8.89763 a 5.0000002,5.0000002 135 0 1 5,-5 z"
+       transform="matrix(0.81250012,0,0,1,48.703658,0)" />
+  </g>
+</svg>

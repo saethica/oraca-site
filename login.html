@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ログイン — Oraora.jp</title>
+  <link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+  <div id="auth-overlay" class="auth-overlay">
+    <div class="auth-card">
+      <div class="auth-logo">オラカ作成ツール</div>
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login">ログイン</button>
+        <button class="auth-tab" data-tab="signup">新規登録</button>
+      </div>
+      <div class="auth-form">
+        <input type="email" id="auth-email" placeholder="メールアドレス" autocomplete="email">
+        <input type="password" id="auth-password" placeholder="パスワード" autocomplete="current-password">
+        <div id="auth-confirm-wrap" style="display:none">
+          <input type="password" id="auth-confirm" placeholder="パスワード（確認）" autocomplete="new-password">
+        </div>
+        <button id="auth-submit" class="auth-submit-btn">ログイン</button>
+        <p class="auth-error" id="auth-error"></p>
+        <p style="text-align:center"><a href="index.html">トップへ戻る</a></p>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"
+          integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o"
+          crossorigin="anonymous"></script>
+  <script type="module" src="login.js"></script>
+</body>
+</html>

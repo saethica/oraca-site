@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="63mm"
+   height="88mm"
+   viewBox="0 0 238.11024 332.59843"
+   version="1.1"
+   id="svg1"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   sodipodi:docname="event.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="mm"
+     showgrid="true"
+     inkscape:zoom="2.32"
+     inkscape:cx="124.78448"
+     inkscape:cy="164.87069"
+     inkscape:window-width="1920"
+     inkscape:window-height="1057"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1">
+    <inkscape:grid
+       id="grid1"
+       units="mm"
+       originx="0"
+       originy="0"
+       spacingx="3.7795277"
+       spacingy="3.7795277"
+       empcolor="#0099e5"
+       empopacity="0.30196078"
+       color="#0099e5"
+       opacity="0.14901961"
+       empspacing="5"
+       enabled="true"
+       visible="true" />
+  </sodipodi:namedview>
+  <defs
+     id="defs1">
+    <inkscape:path-effect
+       effect="fillet_chamfer"
+       id="path-effect1"
+       is_visible="true"
+       lpeversion="1"
+       nodesatellites_param="F,0,0,1,0,0,0,1 @ F,0,0,1,0,50,0,1 @ F,0,0,1,0,0,0,1 @ F,0,0,1,0,50,0,1"
+       radius="0"
+       unit="px"
+       method="auto"
+       mode="F"
+       chamfer_steps="1"
+       flexible="false"
+       use_knot_distance="true"
+       apply_no_radius="true"
+       apply_with_radius="true"
+       only_selected="false"
+       hide_knots="false" />
+  </defs>
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(-36.76088,-47.263988)">
+    <rect
+       style="fill:#8fa47c;fill-opacity:1"
+       id="rect1"
+       width="238.11024"
+       height="332.59842"
+       x="36.76088"
+       y="47.263988" />
+    <path
+       d="M 70.776506,54.822582 A 18.897638,18.897638 0 0 1 78.3351,69.941723 18.897638,18.897638 0 0 1 59.438615,88.838208 18.897638,18.897638 0 0 1 44.319474,81.279614 V 372.30306 H 240.85464 a 18.897638,18.897638 0 0 1 -7.5586,-15.11719 18.897638,18.897638 0 0 1 18.89844,-18.89843 18.897638,18.897638 0 0 1 15.11719,7.55859 V 54.822582 Z M 55.659318,96.398756 H 205.97378 a 50,52.85714 0 0 1 50,52.855474 v 86.98633 H 105.65932 A 50,52.85714 0 0 1 55.659318,183.38313 Z"
+       style="fill:#ffffff;stroke-width:1.03116;fill-opacity:1"
+       id="path3" />
+    <circle
+       style="fill:#ffffff;fill-opacity:1"
+       id="path1"
+       cx="59.438046"
+       cy="69.941154"
+       r="15.11811" />
+    <circle
+       style="fill:#ffffff;fill-opacity:1"
+       id="path2"
+       cx="252.19395"
+       cy="357.18524"
+       r="15.11811" />
+  </g>
+</svg>

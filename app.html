@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!--
+    コンテンツセキュリティポリシー（XSS 対策）
+    - スクリプトは自サイトと、バージョン固定した supabase-js のみ実行可（インラインスクリプト禁止）
+    - 通信先は自サイトと Supabase のみ
+  -->
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/;
+    style-src 'self' 'unsafe-inline';
+    img-src 'self' blob: data: https://fhtggayvdgnmxcupxzqn.supabase.co;
+    font-src 'self';
+    connect-src 'self' https://fhtggayvdgnmxcupxzqn.supabase.co wss://fhtggayvdgnmxcupxzqn.supabase.co;
+    object-src 'none';
+    base-uri 'self';
+    form-action 'none'">
+  <title>オラカ作成ツール</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/app.css">
+  <!-- 描画前にライト / ダークを決める（ちらつき防止のため同期実行） -->
+  <script src="js/theme-init.js"></script>
+</head>
+<body>
+
+  <!-- 起動中（ログイン確認・マスタ読み込み）の表示 -->
+  <div id="boot-screen" class="v2-boot">
+    <div class="v2-boot-card">
+      <div class="auth-logo">オラカ作成ツール</div>
+      <p id="boot-message" class="v2-boot-message">読み込み中...</p>
+      <a class="v2-boot-back" href="login.html">ログイン画面へ戻る</a>
+    </div>
+  </div>
+
+  <!-- アプリ本体（起動処理が終わるまで非表示） -->
+  <div id="app-root" hidden>
+
+    <header>
+      <div class="header-left">
+        <h1>オラカ作成ツール</h1>
+
+        <!-- 画面モード切替 -->
+        <nav class="mode-toggle" aria-label="画面モード">
+          <button type="button" id="mode-btn-edit" class="active" data-action="mode" data-mode="edit" aria-pressed="true">
+            <span class="mode-icon">✎</span>カード登録
+          </button>
+          <button type="button" id="mode-btn-print" data-action="mode" data-mode="print" aria-pressed="false">
+            <span class="mode-icon">⎙</span>印刷
+          </button>
+        </nav>
+      </div>
+
+      <div class="header-right">
+        <label class="theme-switch-label" title="ダークモード切替">
+          <span class="theme-switch-icon">🌙</span>
+          <span class="switch switch-sm">
+            <input type="checkbox" id="theme-switch" aria-label="ダークモード">
+            <span class="switch-track"></span>
+          </span>
+        </label>
+        <button type="button" class="btn-list" data-action="open-list">一覧</button>
+        <span id="user-email-display" class="user-email-display"></span>
+        <span id="admin-badge" class="admin-badge" hidden>管理者</span>
+        <button type="button" class="btn-logout" data-action="logout">ログアウト</button>
+      </div>
+    </header>
+
+    <div class="app">
+
+      <!-- ==========================================
+           カード登録モード（設計図風エディタ）
+           ========================================== -->
+      <section id="edit-view" class="edit-view">
+        <div class="edit-topbar">
+          <!-- 種別タブ（通常モンスター / 神獣モンスター / イベント）は JS で生成 -->
+          <div class="type-toggle" id="type-toggle" role="tablist" aria-label="カード種別"></div>
+          <span id="editor-status" class="editor-status is-new">新規登録</span>
+        </div>
+
+        <div class="editor-stage" id="editor-stage">
+          <svg id="editor-lines" class="editor-lines" aria-hidden="true"></svg>
+          <div class="editor-grid">
+            <div class="editor-col" id="editor-left"></div>
+            <div class="editor-card-wrap" id="editor-card-wrap">
+              <canvas id="editor-card" aria-label="カードのプレビュー"></canvas>
+              <!-- オーバーフレーム（図形を輪郭線だけにしてイラストを全面に見せる）。表示の切り替えのみで DB には保存しない -->
+              <label class="v2-overframe-toggle" title="SVG の図形を透明にして、輪郭線だけで表示します（保存はされません）">
+                <span class="switch switch-sm">
+                  <input type="checkbox" id="f-overframe">
+                  <span class="switch-track"></span>
+                </span>
+                オーバーフレーム
+              </label>
+              <div class="editor-img-hint">イラスト：画像をドロップで登録 ／ ドラッグで移動 ／ ホイールで拡大縮小 ／ ダブルクリックでリセット</div>
+            </div>
+            <div class="editor-col" id="editor-right"></div>
+          </div>
+        </div>
+
+        <div class="editor-footer">
+          <div class="editor-footer-spacer"></div>
+          <button type="button" class="btn-new" id="btn-new" data-action="editor-new">新規作成</button>
+          <button type="button" class="btn-save-one" id="btn-save-one" data-action="editor-save"
+                  title="Ctrl+Enter でも実行できます">登録</button>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           印刷モード（A4 シートプレビュー）
+           ========================================== -->
+      <section id="print-view" class="print-view" hidden>
+        <div class="preview-bar">
+          <div class="meta" id="sheet-meta">シートにカードがありません</div>
+          <div class="card-chips" id="card-chips"></div>
+          <div class="preview-btn-group">
+            <button type="button" class="btn-clear"  data-action="sheet-clear">シートをクリア</button>
+            <button type="button" class="btn-export" data-action="sheet-export">シートを出力</button>
+          </div>
+        </div>
+
+        <div class="canvas-area" id="canvas-area">
+          <div class="empty-state" id="empty-state">
+            <h3>シートが空です</h3>
+            <p>右上の「一覧」からカードを選び、<br>「追加」ボタンでシートに並べてください。</p>
+          </div>
+          <canvas id="print-sheet" class="v2-print-sheet" hidden></canvas>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- PNG 出力用の非表示キャンバス -->
+    <canvas id="render-canvas"></canvas>
+
+  </div><!-- /#app-root -->
+
+
+  <!-- ==============================================
+       カード一覧パネル
+       ============================================== -->
+  <div id="db-panel" class="db-panel-overlay" hidden>
+    <div class="db-panel" role="dialog" aria-modal="true" aria-label="カード一覧">
+      <div class="db-panel-header">
+        <div class="panel-tabs">
+          <button type="button" class="panel-tab active">カード一覧 <span id="db-panel-count" class="db-panel-count"></span></button>
+          <button type="button" class="panel-tab" data-action="panel-tab-deck">デッキ一覧</button>
+        </div>
+        <button type="button" class="db-panel-close" data-action="card-panel-close" aria-label="閉じる">✕</button>
+      </div>
+      <div class="db-panel-filter">
+        <input type="text" id="db-filter-name" class="db-filter-input" placeholder="カード名で検索..." maxlength="50" autocomplete="off">
+        <!-- 種別フィルター（JS で生成） -->
+        <div class="db-filter-type-group" id="db-class-filter"></div>
+        <div class="sort-controls">
+          <span class="sort-controls-label">ソート</span>
+          <div class="sort-key">
+            <select id="sort-col-1" class="sort-col-select" aria-label="ソートキー1"></select>
+            <button type="button" id="sort-dir-1" class="sort-dir-btn" data-action="card-sort-dir" data-index="1">↑</button>
+          </div>
+          <div class="sort-key">
+            <select id="sort-col-2" class="sort-col-select" aria-label="ソートキー2"></select>
+            <button type="button" id="sort-dir-2" class="sort-dir-btn" data-action="card-sort-dir" data-index="2">↑</button>
+          </div>
+          <div class="sort-key">
+            <select id="sort-col-3" class="sort-col-select" aria-label="ソートキー3"></select>
+            <button type="button" id="sort-dir-3" class="sort-dir-btn" data-action="card-sort-dir" data-index="3">↑</button>
+          </div>
+        </div>
+        <label class="v2-overframe-toggle" title="SVG の図形を透明にして、輪郭線だけで表示します（保存はされません）">
+          <span class="switch switch-sm">
+            <input type="checkbox" id="db-overframe">
+            <span class="switch-track"></span>
+          </span>
+          オーバーフレーム
+        </label>
+        <div class="db-filter-type-group view-toggle-group" id="db-view-toggle">
+          <button type="button" class="db-filter-btn" data-action="card-view" data-view="table">一覧</button>
+          <button type="button" class="db-filter-btn" data-action="card-view" data-view="gallery">ギャラリー</button>
+        </div>
+      </div>
+      <div class="db-panel-content">
+        <div class="db-panel-body">
+          <table class="db-table" id="db-list-table">
+            <thead id="db-list-head"></thead>
+            <tbody id="db-list-body"></tbody>
+          </table>
+          <div id="db-gallery" class="db-gallery" hidden></div>
+        </div>
+        <div class="db-panel-preview">
+          <canvas id="db-preview-canvas" class="v2-preview-canvas" hidden></canvas>
+          <p class="db-preview-hint" id="db-preview-hint">カードにカーソルを合わせるとプレビューが表示されます</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==============================================
+       デッキ一覧パネル
+       ============================================== -->
+  <div id="deck-panel" class="deck-panel-overlay" hidden>
+    <div class="deck-panel" role="dialog" aria-modal="true" aria-label="デッキ一覧">
+      <div class="db-panel-header">
+        <div class="panel-tabs">
+          <button type="button" class="panel-tab" data-action="panel-tab-cards">カード一覧</button>
+          <button type="button" class="panel-tab active">デッキ一覧</button>
+        </div>
+        <button type="button" class="db-panel-close" data-action="deck-panel-close" aria-label="閉じる">✕</button>
+      </div>
+      <div class="deck-panel-filter">
+        <select id="deck-selector" class="deck-selector" aria-label="デッキを選択">
+          <option value="">（デッキなし）</option>
+        </select>
+        <button type="button" id="btn-deck-rename" class="btn-deck-rename" data-action="deck-rename" title="デッキ名を変更">✎ 名前変更</button>
+        <button type="button" id="btn-deck-duplicate" class="btn-deck-rename" data-action="deck-duplicate" title="このデッキを複製">⧉ 複製</button>
+        <div class="deck-filter-divider"></div>
+        <input type="text" id="deck-filter-name" class="db-filter-input" placeholder="カード名で検索..." maxlength="50" autocomplete="off">
+        <!-- 種別フィルター（JS で生成） -->
+        <div class="deck-filter-type-group" id="deck-class-filter"></div>
+        <div class="sort-controls">
+          <span class="sort-controls-label">ソート</span>
+          <div class="sort-key">
+            <select id="deck-sort-col-1" class="sort-col-select" aria-label="ソートキー1"></select>
+            <button type="button" id="deck-sort-dir-1" class="sort-dir-btn" data-action="deck-sort-dir" data-index="1">↑</button>
+          </div>
+          <div class="sort-key">
+            <select id="deck-sort-col-2" class="sort-col-select" aria-label="ソートキー2"></select>
+            <button type="button" id="deck-sort-dir-2" class="sort-dir-btn" data-action="deck-sort-dir" data-index="2">↑</button>
+          </div>
+          <div class="sort-key">
+            <select id="deck-sort-col-3" class="sort-col-select" aria-label="ソートキー3"></select>
+            <button type="button" id="deck-sort-dir-3" class="sort-dir-btn" data-action="deck-sort-dir" data-index="3">↑</button>
+          </div>
+        </div>
+        <label class="v2-overframe-toggle" title="SVG の図形を透明にして、輪郭線だけで表示します（保存はされません）">
+          <span class="switch switch-sm">
+            <input type="checkbox" id="deck-overframe">
+            <span class="switch-track"></span>
+          </span>
+          オーバーフレーム
+        </label>
+        <div class="db-filter-type-group view-toggle-group" id="deck-view-toggle">
+          <button type="button" class="db-filter-btn" data-action="deck-view" data-view="table">一覧</button>
+          <button type="button" class="db-filter-btn" data-action="deck-view" data-view="gallery">ギャラリー</button>
+        </div>
+      </div>
+      <div class="deck-panel-content">
+        <div id="deck-panel-body" class="deck-panel-body"></div>
+        <div class="db-panel-preview">
+          <canvas id="deck-preview-canvas" class="v2-preview-canvas" hidden></canvas>
+          <p class="db-preview-hint" id="deck-preview-hint">カードにカーソルを合わせるとプレビューが表示されます</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==============================================
+       デッキシミュレート
+       ============================================== -->
+  <div id="sim-panel" class="sim-panel-overlay" hidden>
+    <div class="sim-panel" role="dialog" aria-modal="true" aria-label="デッキシミュレート">
+      <div class="db-panel-header">
+        <span class="db-panel-title">デッキシミュレート <span id="sim-deck-name" class="db-panel-count"></span></span>
+        <button type="button" class="db-panel-close" data-action="sim-close" aria-label="閉じる">✕</button>
+      </div>
+      <div class="sim-controls">
+        <label class="sim-count-label">枚数
+          <input type="text" id="sim-draw-count" class="sim-count-input" value="5" inputmode="numeric" maxlength="3">
+        </label>
+        <button type="button" class="btn-sim-draw" data-action="sim-redraw">引き直す</button>
+        <button type="button" class="btn-sim-draw-one" data-action="sim-draw-one">1枚ドロー</button>
+      </div>
+      <div class="sim-body">
+        <div class="sim-main">
+          <div id="sim-deck-row" class="sim-deck-row"></div>
+          <div id="sim-hand" class="sim-hand"></div>
+        </div>
+        <div class="sim-anima-pane" id="sim-anima-pane" hidden>
+          <div class="sim-anima-title" id="sim-anima-title">神獣モンスター</div>
+          <div id="sim-anima" class="sim-anima-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==============================================
+       デッキ分析
+       ============================================== -->
+  <div id="analysis-panel" class="analysis-panel-overlay" hidden>
+    <div class="analysis-panel" role="dialog" aria-modal="true" aria-label="デッキ分析">
+      <div class="db-panel-header">
+        <span class="db-panel-title">デッキ分析 <span id="analysis-deck-name" class="db-panel-count"></span></span>
+        <button type="button" class="db-panel-close" data-action="analysis-close" aria-label="閉じる">✕</button>
+      </div>
+      <div class="analysis-tabs" id="analysis-tabs">
+        <button type="button" class="db-filter-btn analysis-tab active" data-action="analysis-tab" data-tab="cost">コスト分布</button>
+        <button type="button" class="db-filter-btn analysis-tab" data-action="analysis-tab" data-tab="power">パワー分布</button>
+        <button type="button" class="db-filter-btn analysis-tab" data-action="analysis-tab" data-tab="type">種別比率</button>
+        <button type="button" class="db-filter-btn analysis-tab" data-action="analysis-tab" data-tab="theme">テーマ内訳</button>
+      </div>
+      <div id="analysis-body" class="analysis-body"></div>
+    </div>
+  </div>
+
+
+  <!-- ==============================================
+       デッキへ追加ダイアログ
+       ============================================== -->
+  <div id="deck-dialog" class="deck-dialog-overlay" hidden>
+    <div class="deck-dialog" role="dialog" aria-modal="true" aria-label="デッキへ追加">
+      <div class="db-panel-header">
+        <span class="db-panel-title">デッキへ追加</span>
+        <button type="button" class="db-panel-close" data-action="deck-dialog-close" aria-label="閉じる">✕</button>
+      </div>
+      <div class="deck-dialog-body">
+        <div class="deck-dialog-section">
+          <label class="deck-dialog-label" for="deck-select">既存のデッキに追加</label>
+          <select id="deck-select" class="deck-select">
+            <option value="">-- デッキを選択 --</option>
+          </select>
+          <p class="v2-dialog-note">すでに入っているカードは、枚数が置き換わります</p>
+        </div>
+        <div class="deck-dialog-or">または</div>
+        <div class="deck-dialog-section">
+          <label class="deck-dialog-label" for="deck-new-name">新しいデッキを作成</label>
+          <input type="text" id="deck-new-name" class="deck-new-name" placeholder="デッキ名を入力" autocomplete="off">
+        </div>
+        <div class="deck-dialog-footer">
+          <span id="deck-dialog-copies" class="deck-dialog-copies"></span>
+          <button type="button" id="btn-deck-dialog-submit" class="btn-add" data-action="deck-dialog-submit">追加</button>
+          <button type="button" class="btn-cancel" data-action="deck-dialog-close">キャンセル</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- バージョン固定 + SRI（改ざん検知）で読み込む -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"
+          integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o"
+          crossorigin="anonymous"></script>
+  <script type="module" src="js/main.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,344 @@
+/* =====================================================================
+   オラカ作成ツール ver2 ─ 追加スタイル
+   ---------------------------------------------------------------------
+   基本の見た目は ver1 と共通の ../style.css を使い、ver2 で増えた部品と
+   差分だけをここに書く（ver1 の画面には読み込まれないので影響しない）。
+   ===================================================================== */
+
+/* hidden 属性で確実に非表示にする（style.css の display 指定より優先） */
+[hidden] { display: none !important; }
+
+/* アプリ本体は透過ラッパー（子要素が body 直下扱いになる） */
+#app-root { display: contents; }
+
+/* ver1 の CSS が id 指定で非表示にしている要素を、hidden 属性で出し入れできるようにする */
+#print-sheet:not([hidden]),
+#db-preview-canvas:not([hidden]),
+#deck-preview-canvas:not([hidden]) { display: block; }
+
+.v2-preview-canvas {
+  border-radius: 8px;
+  box-shadow: 0 6px 28px rgba(0, 0, 0, 0.25);
+  max-width: 100%;
+  height: auto;
+}
+
+/* 共通の小物 */
+.v2-muted      { color: var(--text-muted); }
+.v2-error-text { color: var(--red) !important; }
+.v2-grid-full  { grid-column: 1 / -1; }
+
+
+/* =====================================================================
+   起動画面・ヘッダー
+   ===================================================================== */
+.v2-boot {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  z-index: 9999;
+}
+.v2-boot-card {
+  background: var(--surface);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+  width: min(420px, calc(100vw - 32px));
+  overflow: hidden;
+  text-align: center;
+  animation: panelIn 0.3s ease both;
+}
+.v2-boot-message {
+  padding: 28px 24px 12px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--text-muted);
+}
+.v2-boot-back {
+  display: inline-block;
+  margin: 0 0 22px;
+  font-size: 12px;
+  color: var(--accent);
+}
+
+/* 「ver2」の小さな表示 */
+.v2-ver-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  vertical-align: middle;
+}
+
+/* バージョン選択へ戻るボタン（ヘッダー内） */
+.v2-btn-version {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-size: 11px;
+  padding: 5px 14px;
+  white-space: nowrap;
+  transition: border-color 0.2s, color 0.2s;
+}
+.v2-btn-version:hover { border-color: rgba(255, 255, 255, 0.7); color: #fff; }
+
+
+/* =====================================================================
+   カード登録画面
+   ===================================================================== */
+
+/* 右列は効果の使用条件（プルダウン3つ）が並ぶため、ver1 より少し広げる */
+.editor-grid {
+  grid-template-columns: minmax(240px, 320px) auto minmax(260px, 370px);
+}
+
+/* 種別タブ（3種類）の選択中 */
+.type-toggle button.active {
+  color: #fff;
+  background: var(--accent);
+}
+.type-toggle button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* 状態バッジ: 他ユーザーのカード（閲覧のみ） */
+.editor-status.is-readonly {
+  background: var(--surface2);
+  color: var(--text-muted);
+  border: 1.5px dashed var(--border-strong);
+  animation: badgePop 0.3s ease both;
+}
+#editor-card.is-readonly { cursor: default; }
+
+/* ラベル横の補足 */
+.v2-required,
+.v2-range {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+.v2-required { background: rgba(220, 38, 38, 0.1); color: var(--red); }
+.v2-range    { background: var(--surface2); color: var(--text-muted); font-weight: 400; }
+
+/* プルダウン（入力欄と同じ見た目） */
+.v2-select {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  padding: 8px 10px;
+  outline: none;
+  width: 100%;
+  min-width: 0;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.v2-select:focus {
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+  background: var(--input-bg);
+}
+.ed-field :disabled { opacity: 0.65; cursor: not-allowed; }
+
+/* テーマ: プルダウン + 新規追加 */
+.v2-theme-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.v2-theme-add {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  animation: fadeInUp 0.2s ease both;
+}
+.v2-theme-add input { flex: 1; min-width: 0; }
+
+.v2-btn-mini {
+  flex-shrink: 0;
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 999px;
+  color: var(--text);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 6px 12px;
+  white-space: nowrap;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+.v2-btn-mini:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.v2-btn-mini.is-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.v2-btn-mini.is-primary:hover:not(:disabled) { background: var(--accent-hover); color: #fff; }
+
+/* カードプレビュー下のオーバーフレーム切り替え */
+.v2-overframe-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+}
+.v2-overframe-toggle:has(input:checked) { color: var(--accent); }
+
+/* イラストの縮小表示 */
+.v2-image-thumb {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+
+/* 効果欄（使用条件3つ + 対象 + 効果文） */
+.v2-effect-conds {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.ed-field label.v2-mini-field {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+}
+.v2-mini-field .v2-select {
+  font-size: 11.5px;
+  padding: 6px 4px;
+}
+
+/* 入力エラー */
+.ed-field .is-invalid,
+.ed-field .is-invalid:focus {
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+}
+
+
+/* =====================================================================
+   一覧・印刷シート
+   ===================================================================== */
+
+/* 種別バッジ（一覧）・チップ */
+.v2-class-badge {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.v2-class-badge.cls-1 { background: var(--accent-soft); color: var(--accent); }
+.v2-class-badge.cls-2 { background: rgba(217, 119, 6, 0.14); color: #b45309; }
+.v2-class-badge.cls-3 { background: rgba(5, 150, 105, 0.14); color: #047857; }
+:root[data-theme="dark"] .v2-class-badge.cls-2 { color: #fbbf24; }
+:root[data-theme="dark"] .v2-class-badge.cls-3 { color: #34d399; }
+
+.card-chip .v2-chip-cls.cls-1 { color: var(--accent); }
+.card-chip .v2-chip-cls.cls-2 { color: #d97706; }
+.card-chip .v2-chip-cls.cls-3 { color: #059669; }
+
+/* 印刷シートのチップ: カードごとのオーバーフレーム選択 */
+.v2-chip-overframe {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 4px;
+  padding: 1px 8px 1px 5px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 10px;
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+.v2-chip-overframe input { accent-color: var(--accent); margin: 0; cursor: pointer; }
+.card-chip.is-overframe .v2-chip-overframe {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* 攻撃方向セル（ON の方向を強調） */
+.v2-dir-cell span { color: var(--text-muted); opacity: 0.55; }
+.v2-dir-cell span.on { color: var(--accent); opacity: 1; font-weight: 700; }
+
+/* 他ユーザーのデッキの注記 */
+.v2-readonly-note {
+  margin-right: auto;
+  font-size: 11px;
+  color: var(--text-muted);
+  border: 1px dashed var(--border-strong);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+.v2-dialog-note {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+/* 印刷プレビュー */
+.v2-print-sheet {
+  box-shadow: var(--shadow-card);
+  border-radius: 4px;
+}
+
+/* シミュレートの手札（高解像度で描いた canvas を枠に合わせる） */
+.sim-hand-card {
+  width: 100%;
+  height: 100%;
+}
+
+/* 分析: 種別比率の色 */
+.v2-ratio-cls-1 { background: var(--accent); }
+.v2-ratio-cls-2 { background: #d97706; }
+.v2-ratio-cls-3 { background: #059669; }
+
+
+/* =====================================================================
+   スマホ
+   ===================================================================== */
+@media (max-width: 900px) {
+  .v2-btn-version { padding: 4px 10px; }
+  .btn-logout { white-space: nowrap; }
+  .type-toggle button { padding: 9px 4px; font-size: 12px; letter-spacing: 0.02em; }
+}
+
+/* 幅の狭いスマホでは、ヘッダーのメールアドレスを省いてボタンを1行に収める */
+@media (max-width: 520px) {
+  .user-email-display { display: none; }
+}
+
+/* 公開カード一覧（cards.html） */
+.v2-public-main { padding: 16px; }
+.v2-public-filter { flex-wrap: wrap; }
+.v2-public-gallery { max-height: none; }
+.v2-public-message { text-align: center; padding: 32px 0; opacity: 0.7; }
+.v2-public-login-link { color: inherit; }
+.v2-public-modal {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0, 0, 0, 0.7); cursor: zoom-out;
+}
+.v2-public-modal[hidden] { display: none; }

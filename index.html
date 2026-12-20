@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oraora.jp — オラカ</title>
+  <link rel="stylesheet" href="css/base.css">
+  <style>
+    .top-wrap { min-height: 100dvh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 2.5rem; padding: 2rem 1rem; }
+    .top-logo { font-size: clamp(2.5rem, 8vw, 4rem); font-weight: bold; letter-spacing: .04em; }
+    .top-sub { opacity: .65; margin-top: -1.8rem; }
+    .top-links { display: flex; flex-direction: column; gap: 1rem; width: min(320px, 100%); }
+    .top-links a { display: block; text-align: center; padding: 1rem; border-radius: 12px;
+      border: 1px solid currentColor; text-decoration: none; color: inherit;
+      font-size: 1.15rem; font-weight: bold; transition: opacity .15s; }
+    .top-links a:hover { opacity: .65; }
+    .top-links a.primary { background: #222; color: #fff; border-color: #222; }
+  </style>
+</head>
+<body>
+  <main class="top-wrap">
+    <div class="top-logo">Oraora.jp</div>
+    <p class="top-sub">自作カードゲーム「オラカ」のカード作成ツール</p>
+    <nav class="top-links">
+      <a class="primary" href="login.html">カードを作る</a>
+      <a href="cards.html">カードを見る</a>
+    </nav>
+  </main>
+</body>
+</html>

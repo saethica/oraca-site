@@ -84,7 +84,15 @@ export function getThemes() {
 
 export function getThemeName(id) {
   if (!id) return '';
-  return themes.find(t => t.id === id)?.name ?? '';
+  return themes.find(t => t.id === id)?.name ?? previewThemes.get(id) ?? '';
+}
+
+// インポート承認画面用：まだDBに無いテーマ名をプレビュー表示だけに使う
+const previewThemes = new Map();
+export function setPreviewTheme(name) {
+  const id = `preview:${name}`;
+  previewThemes.set(id, name);
+  return id;
 }
 
 /**

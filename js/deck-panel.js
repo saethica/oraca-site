@@ -14,12 +14,12 @@ import {
 } from './dom.js';
 import { on } from './events.js';
 import { isMine } from './supabase-client.js';
-import { CARD_CLASSES } from './card-model.js';
-import { getClassLabel } from './master.js';
+import { CARD_CLASS, CARD_CLASSES, DIRECTION_LABELS, createBlankCard, encodeDirection, baselinePower } from './card-model.js';
+import { getClassLabel, getOptions, getThemes, addTheme, setPreviewTheme } from './master.js';
 import { normalizeText, isUuid } from './sanitize.js';
-import { validateDeckName } from './validation.js';
+import { validateCard, validateDeckName } from './validation.js';
 import {
-  fetchDecks, fetchOwnDecks, fetchDeckCards, addCardToDeck, applyDeckChanges,
+  fetchCards, saveCard, fetchDecks, fetchOwnDecks, fetchDeckCards, addCardToDeck, applyDeckChanges,
   renameDeck, duplicateDeck, deleteDeck,
 } from './repository.js';
 import { loadCardImage, getLoadedImage } from './image-store.js';
@@ -52,6 +52,7 @@ let view = 'table';
 try { view = localStorage.getItem(VIEW_STORAGE_KEY) === 'gallery' ? 'gallery' : 'table'; } catch { /* 無視 */ }
 
 const preview = createHoverPreview('deck-preview-canvas', 'deck-preview-hint', UI.previewWidth);
+const importPreview = createHoverPreview('import-preview-canvas', 'import-preview-hint', 320);
 let loadToken = 0;   // 古い読み込み結果で上書きしないための通し番号
 
 const selectedDeck = () => decks.find(d => d.id === selectedDeckId) ?? null;
@@ -531,6 +532,281 @@ async function submitAddToDeck(btn) {
    初期化
    ===================================================================== */
 
+/* =====================================================================
+   デッキインポート
+   ---------------------------------------------------------------------
+   Muse などが作ったデッキをファイルから取り込む。形式は2つ:
+   JSON: { "name": "デッキ名", "cards": [ カード定義または既存カード参照 ] }
+         カード定義: { "name": "新カード", "count": 3, "class": "通常モンスター",
+                       "theme": "テーマ名", "cost": 3, "power": 500,
+                       "direction": ["中央"], "flavor": "...",
+                       "effects": [{ "area": "バトルエリア", "phase": "フェーズ２のみ",
+                                     "special": "永続", "sentence": "効果文" }] }
+                       power 省略時は基準パワー。イベントは class:"イベント",
+                       eventClass:"単発イベント" / "永続イベント"。
+         既存カード参照: { "name": "シーバス", "count": 3 } または { "id": "...", "count": 1 }
+   テキスト: 1行に「枚数 カード名」（例: 3 シーバス）。# で始まる行は無視。
+   取り込んだら、そのデッキの全カードをギャラリー表示で開く。
+   ===================================================================== */
+
+function parseDeckImport(text) {
+  const trimmed = text.trim();
+  if (trimmed.startsWith('{')) {
+    const data = JSON.parse(trimmed);
+    if (!Array.isArray(data.cards)) throw new Error('JSONに cards 配列がありません');
+    return {
+      name: typeof data.name === 'string' ? data.name.trim() : '',
+      entries: data.cards.map(c => ({
+        ...c,
+        name: typeof c?.name === 'string' ? c.name.trim() : '',
+        id: typeof c?.id === 'string' ? c.id.trim() : '',
+        count: c?.count ?? c?.counts ?? 1,
+      })),
+    };
+  }
+  const entries = [];
+  for (const line of trimmed.split(/\r?\n/)) {
+    const t = line.trim();
+    if (!t || t.startsWith('#')) continue;
+    const m = /^(\d+)\s*[x×]?\s+(.+)$/.exec(t) ?? /^(.+?)\s*[x×]\s*(\d+)$/.exec(t);
+    if (!m) throw new Error(`読み取れない行があります: ${t}`);
+    const countFirst = /^\d/.test(t);
+    entries.push({
+      name: (countFirst ? m[2] : m[1]).trim(),
+      id: '',
+      count: Number(countFirst ? m[1] : m[2]),
+    });
+  }
+  return { name: '', entries };
+}
+
+const CLASS_BY_NAME = {
+  '通常モンスター': CARD_CLASS.NORMAL, normal: CARD_CLASS.NORMAL,
+  '神獣モンスター': CARD_CLASS.ULTRA, ultra: CARD_CLASS.ULTRA,
+  'イベント': CARD_CLASS.EVENT, event: CARD_CLASS.EVENT,
+};
+
+/** マスタの表示名（例: バトルエリア）からコードを引く。無ければ null */
+function codeByName(cls, name) {
+  if (!name) return null;
+  const hit = getOptions(cls).find(o => o.name === name)
+    ?? getOptions(cls).find(o => o.name.replace(/エリア$/, '') === String(name).replace(/エリア$/, ''));
+  if (!hit) throw new Error(`「${name}」は${cls}の選択肢にありません`);
+  return hit.cd;
+}
+
+/**
+ * カード定義（JSONの1エントリ）から新規カードオブジェクトを作る。
+ * cost などの定義があるエントリは新規作成、name/count だけなら既存カード参照。
+ */
+function buildNewCard(def) {
+  const cardClass = CLASS_BY_NAME[def.class ?? def.cardClass ?? '通常モンスター'];
+  if (!cardClass) throw new Error(`「${def.name}」の種別「${def.class}」が分かりません`);
+  const card = createBlankCard(cardClass);
+  card.name = def.name;
+  card.cost = def.cost;
+  card.flavor = def.flavor ?? '';
+
+  // テーマの新規作成は承認後まで遅らせる（キャンセル時に何も残さないため）。
+  // 既存テーマだけここで解決し、新規テーマ名は検証だけしておく。
+  let pendingThemeName = null;
+  if (def.theme) {
+    const themeName = normalizeText(def.theme);
+    if (!themeName || themeName.length > LIMITS.theme.maxLength) {
+      throw new Error(`「${def.name}」のテーマ名が不正です`);
+    }
+    const theme = getThemes().find(t => t.name.toLowerCase() === themeName.toLowerCase());
+    if (theme) card.themeId = theme.id;
+    else {
+      pendingThemeName = themeName;
+      card.themeId = setPreviewTheme(themeName);   // 承認画面のプレビュー表示用
+    }
+  }
+
+  if (cardClass === CARD_CLASS.EVENT) {
+    card.eventClass = codeByName('event_class', def.eventClass ?? '単発イベント');
+    card.power = null;
+    card.direction = null;
+  } else {
+    const rawDirs = Array.isArray(def.direction) ? def.direction : def.direction ? [def.direction] : ['中央'];
+    const dirs = [...new Set(rawDirs.map(d => (d === '真ん中' ? '中央' : d)))];
+    const unknown = dirs.filter(d => !DIRECTION_LABELS.includes(d));
+    if (unknown.length > 0) {
+      throw new Error(`「${def.name}」の攻撃方向「${unknown.join('、')}」が分かりません（左／中央／右）`);
+    }
+    card.direction = encodeDirection(DIRECTION_LABELS.map(label => dirs.includes(label)));
+    card.power = def.power ?? baselinePower(def.cost, dirs.length);
+  }
+
+  card.effects = (def.effects ?? []).map(e => {
+    if (e.special != null && e.special !== '永続' && e.special !== '割込') {
+      throw new Error(`「${def.name}」の特殊効果「${e.special}」が分かりません（永続／割込）`);
+    }
+    return {
+      area: codeByName('area', e.area),
+      phase: codeByName('phase', e.phase),
+      count: e.special === '永続' ? 1 : e.special === '割込' ? 14 : null,
+      target: '',
+      sentence: e.sentence ?? '',
+    };
+  });
+
+  const errors = validateCard(card);
+  if (errors.length > 0) {
+    throw new Error(`「${def.name}」: ${errors.map(e => e.message).join(' / ')}`);
+  }
+  return { card, pendingThemeName };
+}
+
+async function onImportFile(file) {
+  if (!file) return;
+  try {
+    const { name, entries } = parseDeckImport(await file.text());
+    if (entries.length === 0) throw new Error('カードが1枚もありません');
+
+    // 同じカードの行を合算し、枚数を検証する
+    const merged = new Map();
+    for (const e of entries) {
+      const key = e.id || (e.cost != null ? `${e.name}#${e.cost}#${e.class ?? ''}` : e.name);
+      if (!key) throw new Error('名前もIDもないカードがあります');
+      if (!Number.isInteger(e.count) || e.count < 1 || e.count > LIMITS.deckCopies) {
+        throw new Error(`「${key}」の枚数は1〜${LIMITS.deckCopies}で指定してください`);
+      }
+      const prev = merged.get(key);
+      if (prev && e.cost != null) {
+        const strip = ({ count, ...rest }) => JSON.stringify(rest);
+        if (strip(prev) !== strip(e)) {
+          throw new Error(`「${e.name}」の定義が複数あって内容が違います。1つにまとめてください`);
+        }
+      }
+      merged.set(key, { ...e, count: (prev?.count ?? 0) + e.count });
+    }
+    for (const e of merged.values()) {
+      if (e.count > LIMITS.deckCopies) {
+        throw new Error(`「${e.id || e.name}」は合計${e.count}枚で、上限${LIMITS.deckCopies}枚を超えています`);
+      }
+    }
+
+    // カード名・IDを実在のカードに解決する（見つからないものがあれば作成前に止める）
+    const allCards = await fetchCards();
+    const byId = new Map(allCards.map(c => [c.id, c]));
+    const byName = new Map();
+    for (const c of allCards) {
+      if (!byName.has(c.name)) byName.set(c.name, []);
+      byName.get(c.name).push(c);
+    }
+    const resolved = [];
+    const problems = [];
+    for (const e of merged.values()) {
+      if (e.cost != null) {
+        // カード定義があるエントリは新規カードとして作成する（保存は全件検証の後）
+        const { card, pendingThemeName } = buildNewCard(e);
+        resolved.push({ card, pendingThemeName, count: e.count, isNew: true });
+        continue;
+      }
+      if (e.id) {
+        const card = byId.get(e.id);
+        if (card) resolved.push({ card, count: e.count });
+        else problems.push(`ID ${e.id} のカードが見つかりません`);
+      } else {
+        const hits = byName.get(e.name) ?? [];
+        if (hits.length === 1) resolved.push({ card: hits[0], count: e.count });
+        else if (hits.length === 0) problems.push(`「${e.name}」が見つかりません`);
+        else problems.push(`「${e.name}」は同名カードが${hits.length}枚あるため、IDで指定してください`);
+      }
+    }
+    if (problems.length > 0) throw new Error(problems.join(' / '));
+
+    const deckName = name || file.name.replace(/\.(json|txt)$/i, '') || 'インポートしたデッキ';
+    const nameError = validateDeckName(deckName);
+    if (nameError) throw new Error(nameError);
+
+    // 登録前に承認画面で全カードを確認してもらう
+    pendingImport = { deckName, resolved };
+    showImportPreview();
+
+  } catch (e) {
+    showToast(`インポートに失敗しました：${e.message}`, true);
+  }
+}
+
+let pendingImport = null;
+
+function showImportPreview() {
+  const { deckName, resolved } = pendingImport;
+  const total = resolved.reduce((sum, r) => sum + r.count, 0);
+  const newCount = resolved.filter(r => r.isNew).length;
+  $('import-dialog-title').textContent = `インポートの確認：${deckName}`;
+  $('import-dialog-summary').textContent =
+    `${total}枚（新規カード${newCount}種 / 既存カード${resolved.length - newCount}種）`;
+  const body = $('import-dialog-body');
+  body.innerHTML = '<div class="db-gallery deck-gallery" id="import-gallery"></div>';
+  const gallery = $('import-gallery');
+  for (const { card, count, isNew } of resolved) {
+    const item = document.createElement('div');
+    item.className = 'db-gallery-item';
+    item.innerHTML = `
+      <canvas></canvas>
+      <div class="db-gallery-meta">
+        <span>${escapeHtml(card.name)}</span>
+        <span class="v2-muted">×${count}${isNew ? '（新規）' : ''}</span>
+      </div>`;
+    gallery.appendChild(item);
+    renderCardThumbnail(item.querySelector('canvas'), card, UI.galleryCardWidth);
+    // 新規カードは id がまだ無く、id で判定する通常プレビューだと切り替わらないため直接描く
+    const showPreview = () => {
+      const canvas = $('import-preview-canvas');
+      canvas.hidden = false;
+      $('import-preview-hint').hidden = true;
+      renderCardThumbnail(canvas, card, 320);
+    };
+    item.addEventListener('mouseover', showPreview);
+    item.addEventListener('click', showPreview);
+  }
+  importPreview.hide();
+  showOverlay('import-dialog');
+}
+
+async function approveImport() {
+  if (!pendingImport) return;
+  const { deckName, resolved } = pendingImport;
+  pendingImport = null;
+  hideOverlay('import-dialog');
+  try {
+    for (const r of resolved) {
+      if (r.pendingThemeName) {
+        r.card.themeId = (await addTheme(r.pendingThemeName)).theme.id;
+        r.pendingThemeName = null;
+      }
+      if (r.isNew) r.card.id = await saveCard(r.card);
+    }
+    let deckId = null;
+    for (const { card, count } of resolved) {
+      deckId = await addCardToDeck(deckId
+        ? { deckId, cardId: card.id, counts: count }
+        : { newDeckName: deckName, cardId: card.id, counts: count });
+    }
+    selectedDeckId = deckId;
+    filter.name = '';
+    filter.cardClass = 'all';
+    $('deck-filter-name').value = '';
+    syncClassFilterButtons();
+    view = 'gallery';
+    try { localStorage.setItem(VIEW_STORAGE_KEY, view); } catch { /* 無視 */ }
+    itemsByDeck.delete(deckId);
+    await reloadDecks();
+    const total = resolved.reduce((sum, r) => sum + r.count, 0);
+    showToast(`デッキ「${deckName}」をインポートしました（${total}枚）`);
+  } catch (e) {
+    showToast(`インポートに失敗しました：${e.message}`, true);
+  }
+}
+
+function cancelImport() {
+  pendingImport = null;
+  hideOverlay('import-dialog');
+}
+
 export function initDeckPanel() {
   $('deck-class-filter').innerHTML =
     '<button type="button" class="db-filter-btn" data-action="deck-filter-class" data-class="all">全て</button>' +
@@ -543,6 +819,9 @@ export function initDeckPanel() {
     'deck-panel-close':   () => closeDeckPanel(),
     'deck-rename':        () => onRename(),
     'deck-duplicate':     () => onDuplicate(),
+    'deck-import':        () => $('deck-import-file').click(),
+    'import-approve':     () => approveImport(),
+    'import-cancel':      () => cancelImport(),
     'deck-delete':        () => onDelete(),
     'deck-export':        el => onExport(el),
     'deck-count':         changeCounts,
@@ -574,6 +853,11 @@ export function initDeckPanel() {
     preview.refresh(findItemCard);
   });
   $('deck-selector').addEventListener('change', onSelectorChange);
+  $('deck-import-file').addEventListener('change', e => {
+    const file = e.target.files?.[0];
+    e.target.value = '';   // 同じファイルを続けて選べるようにする
+    onImportFile(file);
+  });
   $('deck-filter-name').addEventListener('input', e => {
     filter.name = e.target.value.trim().toLowerCase();
     render();
